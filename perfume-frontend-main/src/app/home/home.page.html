@@ -1,0 +1,180 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Perfumes</ion-title>
+    <ion-buttons slot="end" style="gap: 8px;">
+      <ion-searchbar 
+        placeholder="Buscar perfumes..."
+        [value]="searchQuery"
+        (ionInput)="onSearchChange($event)"
+        debounce="300"
+        style="padding: 0; margin-right: 8px;"
+        class="custom-searchbar">
+      </ion-searchbar>
+      
+      
+      <app-header-buttons
+        (homeClicked)="ngOnInit()"
+        (cartClicked)="onCartClick()"
+        (profileClicked)="onProfileClick()"
+        (ordersClicked)="onOrdersClick()"
+        (logoutClicked)="onLogoutClick()">
+      </app-header-buttons>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  
+  <div class="filter-overlay" *ngIf="showFilters" (click)="showFilters = false"></div>
+
+  
+  <div class="filter-sidebar" [class.open]="showFilters">
+    <div class="filter-header">
+      <h2>Filtros</h2>
+      <button class="close-button" (click)="showFilters = false">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+    </div>
+
+    <div class="filter-content">
+      
+      <div class="filter-section">
+        <h3 class="filter-title">Categoría</h3>
+        <div class="filter-options">
+          <label class="filter-option" *ngFor="let category of availableCategories">
+            <input 
+              type="checkbox" 
+              [checked]="filterCategory.includes(category)" 
+              (change)="toggleFilterCategory(category)">
+            <span>{{ category }}</span>
+          </label>
+        </div>
+      </div>
+
+      
+      <div class="filter-section">
+        <h3 class="filter-title">Marca</h3>
+        <div class="filter-options">
+          <label class="filter-option" *ngFor="let brand of availableBrands">
+            <input 
+              type="checkbox" 
+              [checked]="filterBrand.includes(brand)" 
+              (change)="toggleFilterBrand(brand)">
+            <span>{{ brand }}</span>
+          </label>
+        </div>
+      </div>
+
+      
+      <div class="filter-section">
+        <h3 class="filter-title">Tamaño</h3>
+        <div class="filter-options">
+          <label class="filter-option" *ngFor="let size of availableSizes">
+            <input 
+              type="checkbox" 
+              [checked]="filterSize.includes(size)" 
+              (change)="toggleFilterSize(size)">
+            <span>{{ size }}</span>
+          </label>
+        </div>
+      </div>
+
+      
+      <div class="filter-section">
+        <h3 class="filter-title">Precio</h3>
+        <div class="price-range">
+          <div class="price-display">${{ filterPriceRange[0] }} - ${{ filterPriceRange[1] }}</div>
+          <ion-range 
+            min="0" 
+            max="500" 
+            [(ngModel)]="filterPriceRange[0]"
+            (ionChange)="onFilterChange()"
+            dualKnobs="true"
+            color="primary">
+            <ion-label slot="start">0</ion-label>
+            <ion-label slot="end">500</ion-label>
+          </ion-range>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-actions">
+      <ion-button expand="block" (click)="applyFilters()">Mostrar resultados</ion-button>
+      <ion-button expand="block" fill="outline" (click)="clearFilters()">Borrar todo</ion-button>
+    </div>
+  </div>
+
+  
+  <div class="products-list">
+    
+    <div *ngIf="isLoading" class="loading-container">
+      <ion-spinner></ion-spinner>
+      <p>Cargando productos...</p>
+    </div>
+
+    
+    <div *ngIf="!isLoading && hasError" class="error-container">
+      <ion-icon name="warning-outline"></ion-icon>
+      <h3>Error de conexión</h3>
+      <p>{{ errorMessage }}</p>
+      <ion-button (click)="loadInitialData()" fill="solid">Reintentar</ion-button>
+    </div>
+
+    
+    <div *ngIf="!isLoading && !hasError && allProducts.length > 0">
+      
+      <ion-fab vertical="top" horizontal="end" slot="fixed" *ngIf="!showFilters">
+        <ion-fab-button (click)="toggleFilters()" size="small">
+          <ion-icon name="filter-outline"></ion-icon>
+        </ion-fab-button>
+      </ion-fab>
+
+      
+      <div style="padding: 0 12px; margin-bottom: 1rem; text-align: center;">
+        <p style="margin: 0; color: #666; font-size: 14px;">
+          Mostrando {{ filteredProductsCount }} de {{ totalProductsCount }} productos
+        </p>
+      </div>
+
+      
+      <ion-grid>
+        <ion-row>
+          <ion-col size="6" size-md="4" size-lg="3" *ngFor="let product of products">
+            <app-card
+              [title]="product.name"
+              [description]="product.description"
+              [image]="product.imageUrl"
+              [price]="product.price"
+              [size]="product.sizeMl + 'ml'"
+              [stock]="product.stock"
+              [brand]="product.brandName"
+              [category]="product.categoryName"
+              (viewProduct)="onView(product)"
+              (addToCart)="addToCart(product)">
+            </app-card>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      
+      <div *ngIf="products.length === 0 && allProducts.length > 0" class="empty-state">
+        <ion-icon name="search-outline"></ion-icon>
+        <h3>No se encontraron productos</h3>
+        <p>Intenta ajustar los filtros de búsqueda</p>
+        <ion-button (click)="clearFilters()" fill="outline" style="margin-top: 1rem;">
+          Limpiar filtros
+        </ion-button>
+      </div>
+    </div>
+
+    
+    <div *ngIf="!isLoading && !hasError && allProducts.length === 0" class="empty-state">
+      <ion-icon name="cube-outline"></ion-icon>
+      <h3>No hay productos disponibles</h3>
+      <p>No se encontraron productos en la tienda</p>
+      <ion-button (click)="loadInitialData()" fill="solid" style="margin-top: 1rem;">
+        Reintentar
+      </ion-button>
+    </div>
+  </div>
+</ion-content>

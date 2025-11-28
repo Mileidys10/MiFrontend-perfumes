@@ -1,0 +1,105 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/orders"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle del Pedido</ion-title>
+    <ion-buttons slot="end">
+      <app-header-buttons 
+        (homeClicked)="onHomeClick()" 
+        (cartClicked)="onCartClick()" 
+        (profileClicked)="onProfileClick()" 
+        (ordersClicked)="onOrdersClick()"
+        (logoutClicked)="onLogoutClick()">
+      </app-header-buttons>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner></ion-spinner>
+    <p>Cargando detalles del pedido...</p>
+  </div>
+
+  <div *ngIf="!loading && order" class="order-detail-container">
+    <ion-card>
+      <ion-card-header>
+        <div class="order-header">
+          <div>
+            <ion-card-title>Pedido #{{ order.orderNumber }}</ion-card-title>
+            <ion-card-subtitle>{{ order.createdAt | date: 'dd/MM/yyyy HH:mm' }}</ion-card-subtitle>
+          </div>
+          <ion-badge [color]="getStatusColor(order.status)">
+            {{ getStatusText(order.status) }}
+          </ion-badge>
+        </div>
+      </ion-card-header>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Productos</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          <ion-item *ngFor="let item of order.items">
+            <ion-thumbnail slot="start">
+              <img [src]="item.imageUrl || 'assets/placeholder.png'" [alt]="item.productName">
+            </ion-thumbnail>
+            <ion-label>
+              <h3>{{ item.productName }}</h3>
+              <p>Cantidad: {{ item.quantity }}</p>
+              <p>Precio unitario: ${{ item.price?.toFixed(2) }}</p>
+            </ion-label>
+            <ion-note slot="end">
+              <strong>${{ (item.price * item.quantity)?.toFixed(2) }}</strong>
+            </ion-note>
+          </ion-item>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Resumen del Pedido</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="summary-row">
+          <span>Subtotal:</span>
+          <span>${{ order.subtotal?.toFixed(2) }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Impuestos:</span>
+          <span>${{ order.tax?.toFixed(2) }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Envío:</span>
+          <span>${{ order.shipping?.toFixed(2) }}</span>
+        </div>
+        <ion-item lines="none" class="total-row">
+          <ion-label>
+            <h2><strong>Total:</strong></h2>
+          </ion-label>
+          <ion-note slot="end">
+            <h2><strong>${{ order.total?.toFixed(2) }}</strong></h2>
+          </ion-note>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="actions-container" *ngIf="canCancelOrder()">
+      <ion-button expand="block" color="danger" (click)="cancelOrder()">
+        <ion-icon name="close-circle-outline" slot="start"></ion-icon>
+        Cancelar Pedido
+      </ion-button>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && !order" class="error-container">
+    <ion-icon name="alert-circle-outline" size="large"></ion-icon>
+    <h3>No se encontró el pedido</h3>
+    <p>El pedido que buscas no existe o no está disponible.</p>
+    <ion-button (click)="onOrdersClick()">Ver Mis Pedidos</ion-button>
+  </div>
+</ion-content>

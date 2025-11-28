@@ -1,0 +1,88 @@
+
+.search-bar-container {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: #ffffff;
+  border: 1px solid #000000;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  font-family: "Inter", "Poppins", "Helvetica Neue", sans-serif;
+  height: 40px;
+  flex: 1;
+  min-width: 0;
+}
+
+.search-input-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.search-icon {
+  width: 18px;
+  height: 18px;
+  color: #000000;
+  flex-shrink: 0;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  font-family: "Inter", "Poppins", "Helvetica Neue", sans-serif;
+  color: #000000;
+  outline: none;
+  padding: 0;
+
+  &::placeholder {
+    color: #999999;
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+
+.search-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+
+@media (max-width: 600px) {
+  .search-bar-container {
+    gap: 0.5rem;
+  }
+
+  .search-bar {
+    padding: 0.4rem 0.5rem;
+    height: 36px;
+  }
+
+  .search-input {
+    font-size: 13px;
+  }
+
+  .search-actions {
+    gap: 0.3rem;
+  }
+}
+

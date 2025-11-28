@@ -1,0 +1,109 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      Notificaciones 
+      <ion-badge *ngIf="unreadCount > 0" color="danger">{{unreadCount}}</ion-badge>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="markAllAsRead()" [disabled]="unreadCount === 0">
+        <ion-icon name="checkmark-done-outline"></ion-icon>
+      </ion-button>
+      <ion-button fill="clear" (click)="loadNotifications()">
+        <ion-icon name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Refresher -->
+  <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
+    <ion-refresher-content
+      pullingIcon="chevron-down-circle-outline"
+      pullingText="Desliza para actualizar"
+      refreshingSpinner="circles"
+      refreshingText="Actualizando...">
+    </ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Filtros -->
+  <ion-card class="filter-card">
+    <ion-card-content>
+      <ion-segment 
+        [(ngModel)]="selectedFilter" 
+        (ionChange)="onFilterChange(selectedFilter)"
+        class="filter-segment">
+        <ion-segment-button *ngFor="let option of filterOptions" [value]="option.value">
+          <ion-icon [name]="option.icon"></ion-icon>
+          <ion-label>{{ option.label }}</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Estado de carga -->
+  <div *ngIf="isLoading" class="loading-container">
+    <ion-spinner></ion-spinner>
+    <p>Cargando notificaciones...</p>
+  </div>
+
+  <!-- Lista de notificaciones -->
+  <div *ngIf="!isLoading && filteredNotifications.length > 0">
+    <ion-card 
+      *ngFor="let notification of filteredNotifications" 
+      [class.unread]="!notification.isRead"
+      (click)="onNotificationClick(notification)"
+      class="notification-card">
+      <ion-card-header>
+        <div class="notification-header">
+          <ion-icon 
+            [name]="getNotificationIcon(notification.type)" 
+            [color]="getNotificationColor(notification.type)"
+            class="notification-icon">
+          </ion-icon>
+          <div class="notification-title">
+            <ion-card-title>{{ notification.title }}</ion-card-title>
+            <p class="notification-date">{{ formatDate(notification.createdAt) }}</p>
+          </div>
+          <ion-button 
+            fill="clear" 
+            size="small"
+            class="delete-btn"
+            (click)="deleteNotification(notification.id, $event)">
+            <ion-icon slot="icon-only" name="close" color="medium"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-card-header>
+      <ion-card-content>
+        <p class="notification-message">{{ notification.message }}</p>
+        <ion-badge 
+          [color]="getNotificationColor(notification.type)"
+          class="notification-badge">
+          {{ notification.type | uppercase }}
+        </ion-badge>
+        <div *ngIf="notification.orderNumber" class="notification-details">
+          <p>
+            <strong>Orden:</strong> {{ notification.orderNumber }}
+          </p>
+        </div>
+      </ion-card-content>
+      <div *ngIf="!notification.isRead" class="unread-indicator"></div>
+    </ion-card>
+  </div>
+
+  <!-- Mensaje sin notificaciones -->
+  <ion-card *ngIf="!isLoading && filteredNotifications.length === 0" class="empty-state">
+    <ion-card-content class="ion-text-center">
+      <ion-icon name="notifications-outline" size="large" color="medium"></ion-icon>
+      <h2>Sin notificaciones</h2>
+      <p>
+        <span *ngIf="selectedFilter !== 'all'">No hay notificaciones en esta categoría</span>
+        <span *ngIf="selectedFilter === 'all'">No tienes notificaciones nuevas. Las notificaciones de ventas y pagos aparecerán aquí.</span>
+      </p>
+    </ion-card-content>
+  </ion-card>
+
+</ion-content>

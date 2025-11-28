@@ -1,0 +1,65 @@
+<ion-content class="auth-content">
+  <div class="auth-container">
+    <div class="brand-section">
+      <div class="logo-container">
+        <ion-icon name="storefront" class="brand-logo"></ion-icon>
+      </div>
+      <h1 class="brand-name">LUMIERESHOP</h1>
+      <p class="brand-tagline">WELCOME</p>
+    </div>
+
+    <div class="form-card">
+      <h2 class="form-title">Log In</h2>
+
+      
+      <div *ngIf="errorMessage" class="error-message">
+        <ion-icon name="warning-outline"></ion-icon>
+        {{ errorMessage }}
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+        
+        <ion-item>
+          <ion-label position="stacked">Email *</ion-label>
+          <ion-input 
+            formControlName="email"
+            type="email" 
+            placeholder="Enter your email">
+          </ion-input>
+        </ion-item>
+        <ion-text color="danger" *ngIf="getEmailError()">
+          <small>{{ getEmailError() }}</small>
+        </ion-text>
+
+        
+        <ion-item>
+          <ion-label position="stacked">Password *</ion-label>
+          <ion-input 
+            formControlName="password"
+            type="password" 
+            placeholder="Enter your password">
+          </ion-input>
+        </ion-item>
+        <ion-text color="danger" *ngIf="getPasswordError()">
+          <small>{{ getPasswordError() }}</small>
+        </ion-text>
+
+        
+        <ion-button 
+          type="submit"
+          expand="block" 
+          [disabled]="!loginForm.valid || isLoading"
+          class="login-button">
+          <ion-spinner *ngIf="isLoading" name="crescent"></ion-spinner>
+          <ion-icon *ngIf="!isLoading" slot="start" name="log-in-outline"></ion-icon>
+          {{ isLoading ? 'Signing In...' : 'Log In' }}
+        </ion-button>
+      </form>
+
+      
+      <div class="switch-auth">
+        <p>Don't have an account? <a (click)="goToRegister()">Sign Up</a></p>
+      </div>
+    </div>
+  </div>
+</ion-content>

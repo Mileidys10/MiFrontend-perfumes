@@ -1,0 +1,58 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Mis Pedidos</ion-title>
+    <ion-buttons slot="end">
+      <app-header-buttons 
+        (homeClicked)="onHomeClick()" 
+        (cartClicked)="onCartClick()" 
+        (profileClicked)="onProfileClick()" 
+        (logoutClicked)="onLogoutClick()">
+      </app-header-buttons>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="orders-container">
+    <ion-card *ngFor="let order of orders" (click)="viewOrderDetail(order.orderNumber)">
+      <ion-card-header>
+        <div class="order-header">
+          <div>
+            <ion-card-title>Pedido #{{ order.orderNumber }}</ion-card-title>
+            <ion-card-subtitle>{{ order.createdAt | date: 'dd/MM/yyyy HH:mm' }}</ion-card-subtitle>
+          </div>
+          <ion-badge [color]="getStatusColor(order.status)">
+            {{ getStatusText(order.status) }}
+          </ion-badge>
+        </div>
+      </ion-card-header>
+
+      <ion-card-content>
+        <div class="order-summary">
+          <div class="order-items">
+            <ion-text color="medium">
+              <small>{{ order.items?.length || 0 }} producto(s)</small>
+            </ion-text>
+          </div>
+          <div class="order-total">
+            <ion-text color="dark">
+              <strong>Total: ${{ order.total?.toFixed(2) }}</strong>
+            </ion-text>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <div *ngIf="orders.length === 0 && !loading" class="empty-state">
+      <ion-icon name="cart-outline" size="large"></ion-icon>
+      <h3>No tienes pedidos</h3>
+      <p>Cuando realices una compra, aparecerá aquí</p>
+      <ion-button (click)="onHomeClick()">Ir de Compras</ion-button>
+    </div>
+
+    <ion-infinite-scroll threshold="100px" (ionInfinite)="loadOrders($event)" [disabled]="!hasMore">
+      <ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Cargando más pedidos...">
+      </ion-infinite-scroll-content>
+    </ion-infinite-scroll>
+  </div>
+</ion-content>

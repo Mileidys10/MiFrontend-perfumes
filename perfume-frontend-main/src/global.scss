@@ -1,0 +1,77 @@
+
+
+
+@import "@ionic/angular/css/core.css";
+
+
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+
+
+
+
+@import "@ionic/angular/css/palettes/dark.system.css";
+
+
+.filter-modal {
+  --width: 100%;
+  --height: 100%;
+  --border-radius: 0;
+  --box-shadow: none;
+
+  ion-content {
+    --background: #ffffff;
+  }
+
+  ion-toolbar {
+    --background: #ffffff;
+    --border-bottom: 1px solid #e0e0e0;
+  }
+
+  ion-title {
+    font-weight: 600;
+    color: #000000;
+  }
+
+  ion-icon {
+    color: #000000;
+  }
+}
+
+@media (max-width: 768px) {
+  .filter-modal {
+    --width: 100%;
+    --height: 100%;
+  }
+}
+
+@media (min-width: 768px) {
+  .filter-modal {
+    --width: 400px;
+    --height: 100%;
+  }
+}
+
+
+ion-header {
+  ion-toolbar {
+    --background: #ffffff;
+    --border-bottom: 1px solid #e0e0e0;
+  }
+}
+
+.profile-menu-popover {
+  --width: 200px;
+  --border-radius: 8px;
+  --box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
